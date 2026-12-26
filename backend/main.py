@@ -4,7 +4,7 @@ from pathlib import Path
 
 from fastapi.staticfiles import StaticFiles
 
-from api import routes
+from api import repo, routes
 
 app = FastAPI(title="WhoMadeThisPic API", version="0.1.0")
 
@@ -16,6 +16,7 @@ app.add_middleware(
 )
 
 app.include_router(routes.router)
+app.include_router(repo.router)
 app.mount("/app", StaticFiles(directory=Path(__file__).parent.parent / "frontend", html=True), name="app")
 
 @app.get("/")

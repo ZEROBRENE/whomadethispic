@@ -7,15 +7,12 @@
 <link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
-<nav class="icons" aria-label="Desktop">
-  <button class="desk-icon" data-page="home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="20" height="18" fill="#fff" stroke="#111" stroke-width="2"/><path d="M5 20l6-7 4 4 3-3 3 4v3H5z" fill="#0f8a8a"/><circle cx="20" cy="19" r="6" fill="#bfe6ff" fill-opacity=".85" stroke="#111" stroke-width="2"/><path d="M24 23l5 5" stroke="#111" stroke-width="4"/></svg><span>Inspector</span></button>
-  <button class="desk-icon" data-page="about"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 4h19l4 4v20H5z" fill="#ffe27a" stroke="#111" stroke-width="2"/><text x="16" y="23" font-size="18" font-weight="bold" text-anchor="middle" fill="#000080">?</text></svg><span>Read Me</span></button>
-  <button class="desk-icon" data-page="settings"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="21" fill="#c3c7cb" stroke="#111" stroke-width="2"/><path d="M8 11h16M8 16h16M8 21h16" stroke="#555" stroke-width="2"/><path d="M11 8v6M21 13v6M15 18v6" stroke="#000080" stroke-width="4"/></svg><span>Settings</span></button>
-</nav>
+<nav class="icons left" aria-label="Project files"><button class="desk-icon" data-file="README.md"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M14 6h26l12 12v40H14z"/><path d="M40 6v12h12" fill="#bfe3e6"/><path d="M22 27h22M22 36h22M22 45h13" fill="none"/></svg><span>README.md</span></button><button class="desk-icon" data-file="LICENSE"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M14 6h26l12 12v40H14z"/><path d="M40 6v12h12" fill="#f9e2a0"/><circle cx="33" cy="34" r="10" fill="#f9e2a0"/><path d="M27 42l-2 12 8-5 8 5-2-12" fill="#f3b8a0"/></svg><span>LICENSE</span></button><button class="desk-icon" data-file="CONTRIBUTING.md"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M14 6h26l12 12v40H14z"/><path d="M40 6v12h12" fill="#f3b8a0"/><path d="M33 49C16 37 22 25 33 33c11-8 17 4 0 16z" fill="#f3b8a0"/></svg><span>CONTRIBUTING.md</span></button><button class="desk-icon" data-file="SECURITY.md"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M32 6l22 8v17c0 14-9 23-22 28C19 54 10 45 10 31V14z" fill="#cfeaea"/><path d="M22 32l7 7 14-15" fill="none" stroke-width="5"/></svg><span>SECURITY.md</span></button></nav>
+<nav class="icons right" aria-label="Project setup files"><button class="desk-icon" data-file="launch.bat"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="10" width="52" height="44" rx="5"/><path d="M6 20h52" fill="none"/><path d="M26 27l17 10-17 10z" fill="#bfe0b4"/></svg><span>launch.bat</span></button><button class="desk-icon" data-file="requirements.txt"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M32 7l23 11v28L32 58 9 46V18z" fill="#f6d2a8"/><path d="M9 18l23 11 23-11M32 29v29" fill="none"/><path d="M20 13l23 11v9" fill="none"/></svg><span>requirements.txt</span></button><button class="desk-icon" data-file=".gitignore"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M14 6h26l12 12v40H14z"/><path d="M40 6v12h12" fill="#ddd8c8"/><circle cx="33" cy="39" r="11" fill="none"/><path d="M25 47l16-16" fill="none"/></svg><span>.gitignore</span></button></nav>
 
 <main class="window" id="app-window">
   <header class="title-bar" id="title-bar">
-    <span class="title-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="20" height="18" fill="#fff" stroke="#111" stroke-width="2"/><path d="M5 20l6-7 4 4 3-3 3 4v3H5z" fill="#0f8a8a"/><circle cx="20" cy="19" r="6" fill="#bfe6ff" fill-opacity=".85" stroke="#111" stroke-width="2"/><path d="M24 23l5 5" stroke="#111" stroke-width="4"/></svg></span>
+    <span class="title-ico"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="9" width="42" height="38" rx="4"/><path d="M9 43l12-15 8 9 7-6 9 12z" fill="#bfe0b4"/><circle cx="41" cy="39" r="13" fill="#cfeaea" fill-opacity=".9"/><path d="M50 49l9 9" stroke-width="6"/></svg></span>
     <span class="title-text">WhoMadeThisPic - Image Inspector</span>
     <span class="title-btns">
       <button class="btn title-btn" id="btn-min" aria-label="Minimize">_</button>
@@ -33,7 +30,7 @@
   <div class="content">
     <section id="screen-home" class="screen">
       <div class="drop" id="drop-zone" tabindex="0" role="button" aria-label="Open an image">
-        <span class="drop-art"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="20" height="18" fill="#fff" stroke="#111" stroke-width="2"/><path d="M5 20l6-7 4 4 3-3 3 4v3H5z" fill="#0f8a8a"/><circle cx="20" cy="19" r="6" fill="#bfe6ff" fill-opacity=".85" stroke="#111" stroke-width="2"/><path d="M24 23l5 5" stroke="#111" stroke-width="4"/></svg></span>
+        <span class="drop-art"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="9" width="42" height="38" rx="4"/><path d="M9 43l12-15 8 9 7-6 9 12z" fill="#bfe0b4"/><circle cx="41" cy="39" r="13" fill="#cfeaea" fill-opacity=".9"/><path d="M50 49l9 9" stroke-width="6"/></svg></span>
         <h1>Drop a picture here</h1>
         <p>or press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste it</p>
         <span class="btn primary">Browse…</span>
@@ -74,8 +71,8 @@
     <section id="screen-settings" class="screen" hidden>
       <div class="paper">
         <h2>Settings</h2>
-        <label>Colour scheme
-          <select id="set-theme" class="field"><option value="teal">Classic Teal</option><option value="night">Night</option><option value="plum">Plum</option></select>
+        <label>Sky
+          <select id="set-theme" class="field"><option value="day">Day</option><option value="night">Night</option></select>
         </label>
         <label>PDF report
           <select id="set-pdf" class="field"><option value="full">Full report</option><option value="summary">Summary only</option></select>
@@ -84,7 +81,7 @@
     </section>
   </div>
 
-  <footer class="status"><span id="status">Ready</span><span>Local only</span></footer>
+  <footer class="status"><span id="status">Ready</span><span>Local only</span><span id="clock"></span></footer>
 </main>
 
 <div class="window dialog" id="dialog" role="alertdialog" aria-modal="true" hidden>
@@ -93,16 +90,12 @@
   <button class="btn primary" id="dialog-ok">OK</button>
 </div>
 
-<div class="start-menu" id="start-menu" hidden>
-  <button data-action="open">Open image…</button>
-  <button data-page="settings">Settings</button>
-  <button data-page="about">Read Me</button>
-</div>
-<footer class="taskbar">
-  <button class="btn start" id="btn-start"><i></i>Start</button>
-  <button class="btn task pressed" id="btn-task"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="20" height="18" fill="#fff" stroke="#111" stroke-width="2"/><path d="M5 20l6-7 4 4 3-3 3 4v3H5z" fill="#0f8a8a"/><circle cx="20" cy="19" r="6" fill="#bfe6ff" fill-opacity=".85" stroke="#111" stroke-width="2"/><path d="M24 23l5 5" stroke="#111" stroke-width="4"/></svg>WhoMadeThisPic</button>
-  <span class="tray" id="clock"></span>
-</footer>
+<section class="window" id="viewer" role="dialog" aria-labelledby="viewer-title" hidden>
+  <header class="title-bar"><span class="title-text" id="viewer-title"></span>
+    <button class="btn title-btn" id="viewer-close" aria-label="Close">✕</button></header>
+  <div class="content"><pre id="viewer-text"></pre></div>
+</section>
+<nav class="dock" aria-label="Dock"><button id="btn-task" class="pressed" title="Inspector"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="9" width="42" height="38" rx="4"/><path d="M9 43l12-15 8 9 7-6 9 12z" fill="#bfe0b4"/><circle cx="41" cy="39" r="13" fill="#cfeaea" fill-opacity=".9"/><path d="M50 49l9 9" stroke-width="6"/></svg><span>Inspector</span></button><button data-folder="backend" title="backend"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14h18l6 7h26v35H6z" fill="#f6d2a8"/><path d="M6 27h52l-3 29H9z" fill="#cfeaea"/><circle cx="32" cy="42" r="8" fill="#fbf7ea"/><path d="M32 30v4M32 50v4M20 42h4M40 42h4" fill="none"/></svg><span>backend</span></button><button data-folder="frontend" title="frontend"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14h18l6 7h26v35H6z" fill="#f6d2a8"/><path d="M6 27h52l-3 29H9z" fill="#cfeaea"/><rect x="20" y="33" width="24" height="17" rx="2" fill="#fbf7ea"/><path d="M20 39h24" fill="none"/></svg><span>frontend</span></button><button data-folder="ci" title=".github"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 14h18l6 7h26v35H6z" fill="#f6d2a8"/><path d="M6 27h52l-3 29H9z" fill="#cfeaea"/><path d="M22 42l7 7 13-14" fill="none" stroke-width="5"/></svg><span>.github</span></button><a href="https://github.com/ZEROBRENE/whomadethispic" target="_blank" rel="noopener" title="GitHub"><svg viewBox="0 0 64 64" aria-hidden="true" fill="#fbf7ea" stroke="#2f2e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M20 16v32M20 36c16 0 24-6 24-18" fill="none" stroke-width="4"/><circle cx="20" cy="14" r="8" fill="#cfeaea"/><circle cx="20" cy="50" r="8" fill="#f9e2a0"/><circle cx="44" cy="16" r="8" fill="#f3b8a0"/></svg><span>GitHub</span></a></nav>
 <script src="scripts/main.js"></script>
 </body>
 </html>

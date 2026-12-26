@@ -27,7 +27,7 @@ WhoMadeThisPic helps you investigate whether an image might have been AI-generat
 
 ## Features
 
-- **Modern Windows 95 interface**: desktop, Start menu, taskbar and three colour schemes
+- **Retro desktop interface**: day and night sky, project files as desktop icons, and a dock
 - **Evidence-based verdict**: AI-generated, Edited with AI, Likely a camera photo, or Inconclusive
 - **Metadata**: EXIF, XMP, camera details, timestamps, software tags
 - **Content Credentials (C2PA)**: reads and validates the signature when present
@@ -184,7 +184,7 @@ cd backend
 python -m pytest tests/ -v
 ```
 
-21 tests covering metadata, forensics, C2PA, verdicts, PDF export and the API.
+23 tests covering metadata, forensics, C2PA, verdicts, PDF export and the API.
 
 ---
 

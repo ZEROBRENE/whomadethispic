@@ -12,7 +12,7 @@
         document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== `screen-${name}`; });
         $('app-window').hidden = false;
         $('btn-task').classList.add('pressed');
-        $('start-menu').hidden = true;
+        $('viewer').hidden = true;
     }
 
     function alertBox(message) {
@@ -21,7 +21,23 @@
         $('dialog-ok').focus();
     }
 
-    const openPicker = () => { $('start-menu').hidden = true; $('file-input').click(); };
+    const openPicker = () => $('file-input').click();
+
+    async function openViewer(kind, name) {
+        $('viewer-title').textContent = name;
+        $('viewer-text').textContent = 'Opening…';
+        $('viewer').hidden = false;
+        $('viewer-close').focus();
+        try {
+            const response = await fetch(`${API}/repo/${kind}/${encodeURIComponent(name)}`);
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            $('viewer-title').textContent = data.name;
+            $('viewer-text').textContent = data.text;
+        } catch {
+            $('viewer-text').textContent = 'Could not open this. Start the app with launch.bat.';
+        }
+    }
 
     async function analyze(file) {
         if (busy) return;
@@ -131,7 +147,8 @@
     document.addEventListener('click', (e) => {
         const target = e.target.closest('[data-page], [data-action="open"]');
         if (target) target.dataset.page ? show(target.dataset.page) : openPicker();
-        if (!e.target.closest('#btn-start, #start-menu')) $('start-menu').hidden = true;
+        const item = e.target.closest('[data-file], [data-folder]');
+        if (item) openViewer(item.dataset.file ? 'file' : 'folder', item.dataset.file || item.dataset.folder);
     });
     $('drop-zone').onclick = openPicker;
     $('drop-zone').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } };
@@ -149,7 +166,8 @@
         if (item) analyze(item.getAsFile());
     });
 
-    $('btn-start').onclick = () => { $('start-menu').hidden = !$('start-menu').hidden; };
+    $('viewer-close').onclick = () => { $('viewer').hidden = true; };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('viewer').hidden = true; });
     const toggleWindow = () => {
         const win = $('app-window');
         win.hidden = !win.hidden;
@@ -164,7 +182,7 @@
 
     const load = (key, fallback) => { try { return localStorage.getItem(key) || fallback; } catch { return fallback; } };
     const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage blocked */ } };
-    $('set-theme').value = load('wmtp-theme', 'teal');
+    $('set-theme').value = load('wmtp-theme', 'day') === 'night' ? 'night' : 'day';
     $('set-pdf').value = load('wmtp-pdf', 'full');
     document.body.className = $('set-theme').value;
     $('set-theme').onchange = (e) => { document.body.className = e.target.value; save('wmtp-theme', e.target.value); };
