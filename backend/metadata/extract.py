@@ -47,42 +47,27 @@ def extract_metadata(image_path: str) -> dict:
                 "aspect_ratio": round(img.width / img.height, 4) if img.height > 0 else None,
             }
 
-            # Extract EXIF data
-            exif_data = img._getexif()
-            if exif_data:
-                for tag_id, value in exif_data.items():
-                    tag_name = TAGS.get(tag_id, tag_id)
-                    try:
-                        result["exif"][str(tag_name)] = str(value)
-                    except Exception:
-                        result["exif"][str(tag_name)] = "<binary data>"
+            # Extract EXIF data (getexif works for JPEG, PNG and WEBP)
+            base = img.getexif()
+            exif_data = dict(base)
+            exif_data.update(base.get_ifd(0x8769))  # camera settings live here
+            exif_data.pop(0x8769, None)
+            gps_info = base.get_ifd(0x8825)
+            exif_data.pop(0x8825, None)
 
-                # GPS info
-                gps_info = exif_data.get(34853)  # GPSInfo tag
-                if gps_info:
-                    gps_decoded = {}
-                    for key, val in gps_info.items():
-                        gps_decoded[GPSTAGS.get(key, key)] = str(val)
-                    result["exif"]["GPSInfo"] = gps_decoded
+            for tag_id, value in exif_data.items():
+                name = str(TAGS.get(tag_id, tag_id))
+                result["exif"][name] = "<binary data>" if isinstance(value, bytes) else str(value)[:500]
+            if gps_info:
+                result["exif"]["GPSInfo"] = {str(GPSTAGS.get(k, k)): str(v) for k, v in gps_info.items()}
 
-                # Software
-                software = exif_data.get(305)  # Software tag
-                if software:
-                    result["software"] = str(software)
-
-                # Camera info
-                camera_fields = ["Make", "Model", "LensModel", "FNumber", "ExposureTime", "ISOSpeedRatings"]
-                for field in camera_fields:
-                    for tag_id, tag_name in TAGS.items():
-                        if tag_name == field and tag_id in exif_data:
-                            result["camera_info"][field] = str(exif_data[tag_id])
-
-                # Timestamps
-                datetime_fields = ["DateTime", "DateTimeOriginal", "DateTimeDigitized"]
-                for field in datetime_fields:
-                    for tag_id, tag_name in TAGS.items():
-                        if tag_name == field and tag_id in exif_data:
-                            result["timestamps"][field] = str(exif_data[tag_id])
+            result["software"] = result["exif"].get("Software")
+            for field in ["Make", "Model", "LensModel", "FNumber", "ExposureTime", "ISOSpeedRatings"]:
+                if field in result["exif"]:
+                    result["camera_info"][field] = result["exif"][field]
+            for field in ["DateTime", "DateTimeOriginal", "DateTimeDigitized"]:
+                if field in result["exif"]:
+                    result["timestamps"][field] = result["exif"][field]
 
             # XMP data
             try:
@@ -96,7 +81,10 @@ def extract_metadata(image_path: str) -> dict:
             for key in img.info:
                 if "xmp" in key.lower() or "adobe" in key.lower():
                     if key != "xml:com.adobe.xmp":
-                        result["xmp"] = str(img.info[key])[:5000]
+                        value = img.info[key]
+                        if isinstance(value, bytes):
+                            value = value.decode("utf-8", "replace")
+                        result["xmp"] = str(value)[:5000]
 
     except Exception as e:
         logger.error(f"Metadata extraction failed: {e}")

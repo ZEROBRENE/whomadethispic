@@ -4,18 +4,18 @@ import os
 import shutil
 import uuid
 import logging
-import io
 from typing import Optional
 from pathlib import Path
 from PIL import Image
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from fastapi.responses import JSONResponse, Response
-from fpdf import FPDF
 
 from metadata.extract import extract_metadata, check_metadata_consistency
 from forensic.analysis import run_forensic_checks, check_file_structure
 from provenance.verify import verify_c2pa
 from ml.detector import detector
+from report import build_pdf
+from verdict import build_verdict
 
 logger = logging.getLogger(__name__)
 
@@ -111,6 +111,7 @@ async def analyze_image(file: UploadFile = File(...)):
             "forensics": forensics,
             "provenance": provenance,
             "ml_detection": ml_result,
+            "verdict": build_verdict(str(temp_path), metadata, provenance),
         }
 
         return JSONResponse(content=result)
@@ -130,71 +131,19 @@ async def analyze_image(file: UploadFile = File(...)):
 
 
 @router.post("/export/pdf")
-async def export_pdf(payload: dict):
-    """Generate a PDF report from analysis results using fpdf2 (low RAM)."""
+def export_pdf(payload: dict):
+    """Generate a PDF report from analysis results."""
+    result = payload.get("result")
+    if not isinstance(result, dict):
+        raise HTTPException(status_code=400, detail="Missing analysis result")
     try:
-        result = payload.get("result", {})
-        ai_score = payload.get("ai_score", 0)
-        verdict = payload.get("verdict", "low")
-
-        image_info = result.get("image_info", {})
-        findings = result.get("metadata_findings", []) + result.get("forensics", [])
-        provenance = result.get("provenance", {})
-
-        pdf = FPDF()
-        pdf.add_page()
-        pdf.set_font("Helvetica", "B", 16)
-        pdf.cell(0, 10, "WhoMadeThisPic - Forensic Report", ln=True, align="C")
-        pdf.set_font("Helvetica", "", 10)
-        pdf.cell(0, 6, f"Generated: {__import__('datetime').datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", ln=True, align="C")
-        pdf.ln(4)
-
-        pdf.set_font("Helvetica", "B", 12)
-        pdf.cell(0, 8, "Image Information", ln=True)
-        pdf.set_font("Helvetica", "", 10)
-        pdf.cell(0, 6, f"Filename: {image_info.get('filename', 'N/A')}", ln=True)
-        pdf.cell(0, 6, f"Format: {image_info.get('format', 'N/A')}", ln=True)
-        dims = image_info.get("dimensions", {})
-        pdf.cell(0, 6, f"Dimensions: {dims.get('width', '?')} x {dims.get('height', '?')}", ln=True)
-        pdf.cell(0, 6, f"Size: {image_info.get('size_bytes', 0) / 1024:.1f} KB", ln=True)
-        pdf.ln(4)
-
-        pdf.set_font("Helvetica", "B", 12)
-        pdf.cell(0, 8, "AI Detection Verdict", ln=True)
-        pdf.set_font("Helvetica", "B", 14)
-        color_map = {"low": (44, 140, 102), "medium": (245, 158, 11), "high": (205, 66, 57)}
-        r, g, b = color_map.get(verdict, (100, 100, 100))
-        pdf.set_text_color(r, g, b)
-        pdf.cell(0, 8, f"{ai_score}% AI Likelihood - {verdict.upper()}", ln=True)
-        pdf.set_text_color(0, 0, 0)
-        pdf.ln(4)
-
-        pdf.set_font("Helvetica", "B", 12)
-        pdf.cell(0, 8, "Detection Signals", ln=True)
-        pdf.set_font("Helvetica", "", 10)
-        for f in findings:
-            pdf.set_font("Helvetica", "B", 10)
-            pdf.cell(0, 6, f"- {f.get('title', '')}", ln=True)
-            pdf.set_font("Helvetica", "", 9)
-            pdf.multi_cell(0, 5, f"  {f.get('explanation', '')}")
-            pdf.cell(0, 5, f"  Confidence: {f.get('confidence', 'n/a')}", ln=True)
-            pdf.ln(2)
-
-        pdf.ln(2)
-        pdf.set_font("Helvetica", "B", 12)
-        pdf.cell(0, 8, "Provenance & C2PA", ln=True)
-        pdf.set_font("Helvetica", "", 10)
-        pdf.multi_cell(0, 6, provenance.get("provenance_summary", "No credentials found."))
-
-        pdf_bytes = pdf.output(dest="S")
-        if isinstance(pdf_bytes, str):
-            pdf_bytes = pdf_bytes.encode("latin-1")
-        return Response(content=pdf_bytes, media_type="application/pdf",
-                       headers={"Content-Disposition": "attachment; filename=whomadethispic_report.pdf"})
-
+        pdf_bytes = build_pdf(result, payload.get("detail", "full"))
     except Exception as e:
         logger.error(f"PDF export error: {e}")
-        raise HTTPException(status_code=500, detail=f"PDF export failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"PDF export failed: {e}")
+    return Response(content=pdf_bytes, media_type="application/pdf",
+                    headers={"Content-Disposition": "attachment; filename=whomadethispic_report.pdf"})
+
 
 @router.get("/health")
 async def health():

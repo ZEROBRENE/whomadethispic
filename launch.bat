@@ -4,6 +4,7 @@ REM Activates venv, installs deps, starts server, opens browser
 
 :START
 SETLOCAL
+CD /D "%~dp0"
 
 REM Check if venv exists, create if needed
 IF NOT EXIST "venv" (
@@ -33,23 +34,20 @@ IF ERRORLEVEL 1 (
     pause
 )
 
-REM Ensure project root is current directory
-CD /D %~dp0
-
 REM Start FastAPI server in background
 echo Starting FastAPI server...
-start /B python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --log-level warning
+start /B python -m uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 --log-level warning
 
 REM Wait a moment for server to start
 timeout /t 3 /nobreak >nul
 
-REM Open browser to frontend (file:/// protocol so it works instantly without static file mounting)
+REM Open the app served by the local backend
 echo Opening frontend in browser...
-start "" "frontend\index.html"
+start "" "http://127.0.0.1:8000/app/"
 
 echo.
 echo WhoMadeThisPic backend is running at http://127.0.0.1:8000
-echo Frontend opened locally from frontend\index.html
+echo App opened at http://127.0.0.1:8000/app/
 echo.
 
 :WAIT

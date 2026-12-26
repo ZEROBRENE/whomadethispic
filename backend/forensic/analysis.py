@@ -25,7 +25,7 @@ def run_forensic_checks(image_path: str) -> list:
                         "evidence": f"Found {len(q_tables)} quantization tables",
                         "explanation": "Standard JPEG images contain quantization tables. "
                                      "Inconsistencies here can indicate re-saving or editing.",
-                        "confidence": "medium",
+                        "confidence": "informational",
                         "limitations": "Many editing tools use standard tables."
                     })
 

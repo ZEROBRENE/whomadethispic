@@ -1,367 +1,176 @@
-/**
- * WhoMadeThisPic - Frontend Logic
- * Modernized Windows 95 Desktop Utility UI
- */
+/** WhoMadeThisPic frontend logic. */
+(() => {
+    // Same origin when served by the backend; fixed address when opened from disk
+    const API = location.protocol.startsWith('http') ? '' : 'http://127.0.0.1:8000';
+    const $ = (id) => document.getElementById(id);
+    // Filenames and metadata come from untrusted images: always escape
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+    let previewUrl = null;
+    let busy = false;
 
-document.addEventListener('DOMContentLoaded', () => {
-    const API_URL = 'http://127.0.0.1:8000';
-
-    let currentImage = null;
-    let analysisResult = null;
-    let settings = { telemetry: false, pdfExport: 'summary' };
-
-    // Elements
-    const dropZone = document.getElementById('drop-zone');
-    const fileInput = document.getElementById('file-input');
-    const screens = {
-        home: document.getElementById('screen-home'),
-        analysis: document.getElementById('screen-analysis'),
-        results: document.getElementById('screen-results'),
-        about: document.getElementById('screen-about'),
-        settings: document.getElementById('screen-settings')
-    };
-
-    // Navigation
-    function showScreen(screenId) {
-        Object.values(screens).forEach(s => s.classList.remove('active'));
-        Object.values(screens).forEach(s => s.classList.add('hidden'));
-        if (screens[screenId]) {
-            screens[screenId].classList.remove('hidden');
-            screens[screenId].classList.add('active');
-        }
-        // Update tabs
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.page === screenId);
-        });
+    function show(name) {
+        document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== `screen-${name}`; });
+        $('app-window').hidden = false;
+        $('btn-task').classList.add('pressed');
+        $('start-menu').hidden = true;
     }
 
-    // Wire up all navigation buttons
-    document.querySelectorAll('[data-page]').forEach(btn => {
-        btn.addEventListener('click', () => showScreen(btn.dataset.page));
-    });
-
-    // File Handling
-    dropZone.addEventListener('click', () => fileInput.click());
-
-    dropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dropZone.classList.add('dragover');
-    });
-
-    dropZone.addEventListener('dragleave', () => {
-        dropZone.classList.remove('dragover');
-    });
-
-    dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('dragover');
-        const files = e.dataTransfer.files;
-        if (files.length > 0) handleFile(files[0]);
-    });
-
-    fileInput.addEventListener('change', (e) => {
-        if (e.target.files.length > 0) handleFile(e.target.files[0]);
-    });
-
-    // Ctrl+V paste support
-    document.addEventListener('paste', (e) => {
-        const items = e.clipboardData?.items;
-        if (!items) return;
-        for (const item of items) {
-            if (item.type.startsWith('image/')) {
-                const file = item.getAsFile();
-                if (file) handleFile(file);
-                break;
-            }
-        }
-    });
-
-    function handleFile(file) {
-        if (!file.type.startsWith('image/')) {
-            alert('Please select an image file.');
-            return;
-        }
-        currentImage = file;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            document.getElementById('analysis-preview').src = e.target.result;
-            showScreen('analysis');
-            startAnalysis(file);
-        };
-        reader.readAsDataURL(file);
+    function alertBox(message) {
+        $('dialog-text').textContent = message;
+        $('dialog').hidden = false;
+        $('dialog-ok').focus();
     }
 
-    // Analysis Logic
-    async function startAnalysis(file) {
-        const steps = ['metadata', 'forensics', 'provenance', 'ml'];
-        const progressSegments = document.querySelectorAll('.progress-segment');
-        const progressLabel = document.getElementById('progress-label');
+    const openPicker = () => { $('start-menu').hidden = true; $('file-input').click(); };
 
-        // Reset
-        document.querySelectorAll('.step-status').forEach(s => {
-            s.className = 'step-status pending';
-            s.textContent = '●';
-        });
-        progressSegments.forEach(s => s.classList.remove('filled'));
-        document.getElementById('overall-summary').classList.add('hidden');
-
-        let progress = 0;
-        const progressInterval = setInterval(() => {
-            if (progress < progressSegments.length) {
-                progressSegments[progress].classList.add('filled');
-                progress++;
-            }
-        }, 300);
-
+    async function analyze(file) {
+        if (busy) return;
+        if (!file.type.startsWith('image/')) return alertBox('Please choose a PNG, JPG or WEBP image.');
+        busy = true;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = URL.createObjectURL(file);
+        $('preview').src = previewUrl;
+        $('working-text').textContent = `Inspecting ${file.name}…`;
+        $('status').textContent = 'Working…';
+        show('working');
         try {
-            const formData = new FormData();
-            formData.append('file', file);
-
-            progressLabel.textContent = 'Uploading image...';
-
-            const response = await fetch(`${API_URL}/analyze`, {
-                method: 'POST',
-                body: formData
-            });
-
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.detail || 'Analysis failed');
-            }
-
-            analysisResult = await response.json();
-            clearInterval(progressInterval);
-
-            // Fill all progress segments
-            progressSegments.forEach(s => s.classList.add('filled'));
-            progressLabel.textContent = 'Analysis complete.';
-
-            // Complete all step indicators
-            steps.forEach(step => {
-                const status = document.querySelector(`[data-step="${step}"] .step-status`);
-                if (status) {
-                    status.className = 'step-status complete';
-                    status.textContent = '✓';
-                }
-            });
-
-            showSummary(analysisResult);
-
+            const body = new FormData();
+            body.append('file', file);
+            const response = await fetch(`${API}/analyze`, { method: 'POST', body });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.detail || 'Analysis failed');
+            render(data);
+            show('results');
+            $('status').textContent = `Done: ${file.name}`;
         } catch (error) {
-            clearInterval(progressInterval);
-            console.error('Analysis error:', error);
-            alert(`Error: ${error.message}`);
-            showScreen('home');
+            show('home');
+            $('status').textContent = 'Ready';
+            alertBox(error instanceof TypeError
+                ? 'Cannot reach the local server. Start the app with launch.bat.'
+                : error.message);
+        } finally {
+            busy = false;
         }
     }
 
-    function showSummary(result) {
-        const overallSummary = document.getElementById('overall-summary');
-        const summaryText = document.getElementById('summary-text');
-        overallSummary.classList.remove('hidden');
+    const rows = (pairs) => `<table>${pairs.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>`;
 
-        const findings = result.metadata_findings.length + result.forensics.length;
-        const provenance = result.provenance.active ? 'Valid credentials found.' : 'No C2PA credentials.';
-        summaryText.textContent = `Analysis complete for ${result.image_info.filename}. Found ${findings} forensic indicators. ${provenance}`;
-    }
+    function render(result) {
+        const { verdict, image_info: info, provenance, metadata } = result;
+        const signals = [...result.metadata_findings, ...result.forensics];
+        const exif = Object.entries(metadata.exif || {})
+            .map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v) : v]);
+        const tabs = {
+            Signals: signals.map((f) => `<div class="signal"><b>${esc(f.title)}</b><p>${esc(f.explanation)}</p></div>`).join(''),
+            Metadata: exif.length ? rows(exif) : '<p>This file has no EXIF metadata.</p>',
+            Credentials: `<p><b>${esc(provenance.provenance_summary)}</b></p>` +
+                (provenance.manifest ? `<pre>${esc(JSON.stringify(provenance.manifest, null, 2))}</pre>` : ''),
+        };
 
-    // Results Dashboard
-    document.getElementById('btn-view-results').addEventListener('click', () => {
-        renderResults(analysisResult);
-        showScreen('results');
-    });
-
-    document.getElementById('btn-back-home').addEventListener('click', () => showScreen('home'));
-
-    function renderResults(result) {
-        const aiScore = computeAiScore(result);
-        const verdict = getVerdict(aiScore);
-
-        const allFindings = [...result.metadata_findings, ...result.forensics];
-
-        const container = document.getElementById('screen-results');
-        container.innerHTML = `
-            <div class="results-container">
-                <div class="results-header">
-                    <button class="beveled-btn" onclick="showScreen('analysis')">← Back</button>
-                    <h2 class="results-title">Forensic Report</h2>
-                    <button class="beveled-btn primary" id="btn-export-pdf">📄 Export Report (PDF)</button>
-                </div>
-
-                <div class="results-grid">
-                    <!-- Main Content -->
-                    <div>
-                        <!-- AI Verdict -->
-                        <div class="results-section">
-                            <div class="section-title">AI Detection Verdict</div>
-                            <div style="text-align: center; padding: 16px;">
-                                <div class="ai-percentage ${verdict}">${aiScore}%</div>
-                                <div style="font-size: 12px; color: var(--color-mute); margin-bottom: 8px;">AI Likelihood</div>
-                                <span class="verdict-large ${verdict}">${verdict.toUpperCase()}</span>
-                                <div style="font-size: 11px; color: var(--color-mute); margin-top: 8px;">
-                                    ${verdict === 'low' ? 'Likely authentic image' : verdict === 'medium' ? 'Uncertain — manual review recommended' : 'High likelihood of AI generation'}
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Evidence Summary -->
-                        <div class="results-section">
-                            <div class="section-title">Detection Signals</div>
-                            <div class="evidence-grid">
-                                ${allFindings.map(finding => `
-                                    <div class="evidence-card">
-                                        <div class="evidence-title">${finding.title}</div>
-                                        <p class="evidence-text">${finding.explanation}</p>
-                                        <div class="evidence-confidence">Confidence: ${finding.confidence}</div>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-
-                        <!-- Provenance -->
-                        <div class="results-section">
-                            <div class="section-title">Provenance & C2PA</div>
-                            <div class="sunken-panel">
-                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                                    <div style="width: 8px; height: 8px; border-radius: 50%; background: ${result.provenance.active ? 'var(--color-accent-green)' : 'var(--win-dark)'};"></div>
-                                    <span style="font-size: 13px; font-weight: 600;">${result.provenance.provenance_summary}</span>
-                                </div>
-                                ${result.provenance.active ? `
-                                    <div style="background: var(--color-surface-soft); padding: 8px; border: 1px solid var(--win-dark); max-height: 150px; overflow: auto;">
-                                        <pre style="font-size: 10px; font-family: var(--font-mono); margin: 0; white-space: pre-wrap;">${JSON.stringify(result.provenance.manifest, null, 2)}</pre>
-                                    </div>
-                                ` : ''}
-                            </div>
-                        </div>
+        $('screen-results').innerHTML = `
+            <div class="results">
+                <aside class="shot">
+                    <img src="${previewUrl}" alt="Inspected image">
+                    ${rows([['File', info.filename], ['Format', info.format],
+                        ['Size', `${info.dimensions.width} × ${info.dimensions.height}`],
+                        ['Weight', `${(info.size_bytes / 1024).toFixed(1)} KB`]])}
+                    <button class="btn primary" id="btn-pdf">Save PDF report</button>
+                    <button class="btn" data-action="open">Inspect another…</button>
+                </aside>
+                <div>
+                    <div class="verdict ${esc(verdict.code)}">
+                        <small>Verdict · evidence strength: ${esc(verdict.strength)}</small>
+                        <h2>${esc(verdict.label)}</h2>
+                        <p>${esc(verdict.summary)}</p>
+                        <ul>${verdict.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
                     </div>
-
-                    <!-- Sidebar -->
-                    <div>
-                        <div class="sidebar-card">
-                            <div class="sidebar-title">Image Information</div>
-                            <div class="sidebar-row">
-                                <span class="sidebar-label">Filename</span>
-                                <span class="sidebar-value">${result.image_info.filename}</span>
-                            </div>
-                            <div class="sidebar-row">
-                                <span class="sidebar-label">Format</span>
-                                <span class="sidebar-value">${result.image_info.format}</span>
-                            </div>
-                            <div class="sidebar-row">
-                                <span class="sidebar-label">Dimensions</span>
-                                <span class="sidebar-value">${result.image_info.dimensions.width} × ${result.image_info.dimensions.height}</span>
-                            </div>
-                            <div class="sidebar-row">
-                                <span class="sidebar-label">Size</span>
-                                <span class="sidebar-value">${(result.image_info.size_bytes / 1024).toFixed(1)} KB</span>
-                            </div>
-                        </div>
-
-                        <div class="sidebar-card">
-                            <div class="sidebar-title">ML Detection</div>
-                            <p style="font-size: 12px; color: var(--color-body); margin: 0 0 4px;">${result.ml_detection.interpretation}</p>
-                            <p style="font-size: 10px; color: var(--color-mute); font-style: italic; margin: 0;">${result.ml_detection.limitations}</p>
-                        </div>
-
-                        <div class="sidebar-card">
-                            <div class="sidebar-title">Export</div>
-                            <button class="beveled-btn primary full-width" id="btn-export-pdf-2">📄 Export PDF</button>
-                        </div>
+                    <div class="tabs" role="tablist">
+                        ${Object.keys(tabs).map((t, i) => `<button role="tab" data-tab="${t}" aria-selected="${!i}">${t}</button>`).join('')}
                     </div>
+                    <div class="panel" id="panel">${tabs.Signals}</div>
                 </div>
-            </div>
-        `;
+            </div>`;
 
-        // Wire up PDF export buttons
-        ['btn-export-pdf', 'btn-export-pdf-2'].forEach(id => {
-            const btn = document.getElementById(id);
-            if (btn) btn.addEventListener('click', () => exportPdf(result));
+        $('screen-results').querySelectorAll('[data-tab]').forEach((button) => {
+            button.onclick = () => {
+                $('screen-results').querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b === button));
+                $('panel').innerHTML = tabs[button.dataset.tab];
+            };
         });
+        $('btn-pdf').onclick = () => savePdf(result);
     }
 
-    function computeAiScore(result) {
-        // Heuristic: count high-confidence forensic findings
-        const findings = [...result.metadata_findings, ...result.forensics];
-        let score = 20; // base
-        findings.forEach(f => {
-            if (f.confidence === 'high') score += 25;
-            else if (f.confidence === 'medium') score += 12;
-            else if (f.confidence === 'informational') score += 3;
-        });
-        // Missing metadata nudges up
-        const noExif = result.metadata_findings.some(f => f.title.includes('No EXIF'));
-        if (noExif) score += 8;
-        return Math.min(99, Math.max(1, score));
-    }
-
-    function getVerdict(score) {
-        if (score < 35) return 'low';
-        if (score < 65) return 'medium';
-        return 'high';
-    }
-
-    async function exportPdf(result) {
+    async function savePdf(result) {
+        const button = $('btn-pdf');
+        button.disabled = true;
+        button.textContent = 'Creating PDF…';
         try {
-            const aiScore = computeAiScore(result);
-            const verdict = getVerdict(aiScore);
-            const response = await fetch(`${API_URL}/export/pdf`, {
+            const response = await fetch(`${API}/export/pdf`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ result, ai_score: aiScore, verdict })
+                body: JSON.stringify({ result, detail: $('set-pdf').value }),
             });
-            if (!response.ok) throw new Error('PDF export failed');
-            const blob = await response.blob();
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `whomadethispic_report_${Date.now()}.pdf`;
-            a.click();
-            URL.revokeObjectURL(url);
-        } catch (e) {
-            alert('PDF export error: ' + e.message);
+            if (!response.ok) throw new Error((await response.json()).detail);
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(await response.blob());
+            link.download = `${result.image_info.filename.replace(/\.[^.]+$/, '')}-report.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            // Revoking at once can cancel the download in some browsers
+            setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+            $('status').textContent = 'PDF saved to your Downloads folder';
+        } catch (error) {
+            alertBox(`PDF export failed: ${error.message}`);
+        } finally {
+            button.disabled = false;
+            button.textContent = 'Save PDF report';
         }
     }
 
-    // Settings
-    window.saveSettings = function() {
-        settings.telemetry = document.getElementById('toggle-telemetry').checked;
-        settings.pdfExport = document.getElementById('pdf-export-option').value;
-        localStorage.setItem('wftp_settings', JSON.stringify(settings));
-        showScreen('home');
+    document.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-page], [data-action="open"]');
+        if (target) target.dataset.page ? show(target.dataset.page) : openPicker();
+        if (!e.target.closest('#btn-start, #start-menu')) $('start-menu').hidden = true;
+    });
+    $('drop-zone').onclick = openPicker;
+    $('drop-zone').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } };
+    $('file-input').onchange = (e) => { if (e.target.files[0]) analyze(e.target.files[0]); e.target.value = ''; };
+    // Accept drops anywhere so a near miss does not navigate away from the app
+    document.addEventListener('dragover', (e) => { e.preventDefault(); $('drop-zone').classList.add('over'); });
+    document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop-zone').classList.remove('over'); });
+    document.addEventListener('drop', (e) => {
+        e.preventDefault();
+        $('drop-zone').classList.remove('over');
+        if (e.dataTransfer.files[0]) analyze(e.dataTransfer.files[0]);
+    });
+    document.addEventListener('paste', (e) => {
+        const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+        if (item) analyze(item.getAsFile());
+    });
+
+    $('btn-start').onclick = () => { $('start-menu').hidden = !$('start-menu').hidden; };
+    const toggleWindow = () => {
+        const win = $('app-window');
+        win.hidden = !win.hidden;
+        $('btn-task').classList.toggle('pressed', !win.hidden);
     };
+    $('btn-task').onclick = toggleWindow;
+    $('btn-min').onclick = toggleWindow;
+    $('btn-close').onclick = () => { show('home'); $('status').textContent = 'Ready'; toggleWindow(); };
+    $('btn-max').onclick = () => $('app-window').classList.toggle('max');
+    $('title-bar').ondblclick = () => $('app-window').classList.toggle('max');
+    $('dialog-ok').onclick = () => { $('dialog').hidden = true; };
 
-    // Load settings
-    try {
-        const saved = localStorage.getItem('wftp_settings');
-        if (saved) {
-            settings = JSON.parse(saved);
-            document.getElementById('toggle-telemetry').checked = settings.telemetry || false;
-            document.getElementById('pdf-export-option').value = settings.pdfExport || 'summary';
-        }
-    } catch (e) {}
+    const load = (key, fallback) => { try { return localStorage.getItem(key) || fallback; } catch { return fallback; } };
+    const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage blocked */ } };
+    $('set-theme').value = load('wmtp-theme', 'teal');
+    $('set-pdf').value = load('wmtp-pdf', 'full');
+    document.body.className = $('set-theme').value;
+    $('set-theme').onchange = (e) => { document.body.className = e.target.value; save('wmtp-theme', e.target.value); };
+    $('set-pdf').onchange = (e) => save('wmtp-pdf', e.target.value);
 
-    // Clock
-    function updateClock() {
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
-        const shortTime = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-        document.getElementById('clock').textContent = timeStr;
-        document.getElementById('tray-clock').textContent = shortTime;
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    // Health check
-    async function checkHealth() {
-        try {
-            const response = await fetch(`${API_URL}/health`);
-            const data = await response.json();
-            console.log('Backend connected:', data);
-            document.querySelector('.status-item').textContent = 'Ready — Backend connected';
-        } catch (e) {
-            console.warn('Backend not reachable.');
-            document.querySelector('.status-item').textContent = 'Backend not reachable';
-        }
-    }
-    checkHealth();
-});
+    const tick = () => { $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+    tick();
+    setInterval(tick, 15000);
+})();

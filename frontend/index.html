@@ -1,266 +1,108 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>whomadethispic.exe</title>
-    <link rel="stylesheet" href="styles/main.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhoMadeThisPic</title>
+<link rel="stylesheet" href="styles/main.css">
 </head>
-<body class="desktop">
-    <!-- Desktop Wallpaper -->
-    <div class="desktop-wallpaper"></div>
+<body>
+<nav class="icons" aria-label="Desktop">
+  <button class="desk-icon" data-page="home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="20" height="18" fill="#fff" stroke="#111" stroke-width="2"/><path d="M5 20l6-7 4 4 3-3 3 4v3H5z" fill="#0f8a8a"/><circle cx="20" cy="19" r="6" fill="#bfe6ff" fill-opacity=".85" stroke="#111" stroke-width="2"/><path d="M24 23l5 5" stroke="#111" stroke-width="4"/></svg><span>Inspector</span></button>
+  <button class="desk-icon" data-page="about"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 4h19l4 4v20H5z" fill="#ffe27a" stroke="#111" stroke-width="2"/><text x="16" y="23" font-size="18" font-weight="bold" text-anchor="middle" fill="#000080">?</text></svg><span>Read Me</span></button>
+  <button class="desk-icon" data-page="settings"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="21" fill="#c3c7cb" stroke="#111" stroke-width="2"/><path d="M8 11h16M8 16h16M8 21h16" stroke="#555" stroke-width="2"/><path d="M11 8v6M21 13v6M15 18v6" stroke="#000080" stroke-width="4"/></svg><span>Settings</span></button>
+</nav>
 
-    <!-- Main Application Window -->
-    <div class="app-window">
-        <!-- Title Bar -->
-        <div class="title-bar">
-            <div class="title-bar-left">
-                <svg class="app-icon" viewBox="0 0 16 16" width="16" height="16">
-                    <rect x="1" y="1" width="14" height="14" fill="#c0c0c0" stroke="#000" stroke-width="1"/>
-                    <rect x="3" y="3" width="10" height="10" fill="#fff" stroke="#808080" stroke-width="1"/>
-                    <circle cx="8" cy="8" r="3" fill="none" stroke="#000080" stroke-width="1.5"/>
-                    <line x1="10.5" y1="10.5" x2="13" y2="13" stroke="#000080" stroke-width="1.5"/>
-                </svg>
-                <span class="title-bar-text">whomadethispic.exe</span>
-            </div>
-            <div class="title-bar-buttons">
-                <button class="title-btn minimize" aria-label="Minimize">_</button>
-                <button class="title-btn maximize" aria-label="Maximize">□</button>
-                <button class="title-btn close" aria-label="Close">✕</button>
-            </div>
-        </div>
+<main class="window" id="app-window">
+  <header class="title-bar" id="title-bar">
+    <span class="title-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="20" height="18" fill="#fff" stroke="#111" stroke-width="2"/><path d="M5 20l6-7 4 4 3-3 3 4v3H5z" fill="#0f8a8a"/><circle cx="20" cy="19" r="6" fill="#bfe6ff" fill-opacity=".85" stroke="#111" stroke-width="2"/><path d="M24 23l5 5" stroke="#111" stroke-width="4"/></svg></span>
+    <span class="title-text">WhoMadeThisPic - Image Inspector</span>
+    <span class="title-btns">
+      <button class="btn title-btn" id="btn-min" aria-label="Minimize">_</button>
+      <button class="btn title-btn" id="btn-max" aria-label="Maximize">□</button>
+      <button class="btn title-btn" id="btn-close" aria-label="Close">✕</button>
+    </span>
+  </header>
+  <nav class="menu-bar">
+    <button data-action="open"><u>O</u>pen…</button>
+    <button data-page="home">Inspector</button>
+    <button data-page="settings">Settings</button>
+    <button data-page="about">Help</button>
+  </nav>
 
-        <!-- Menu Bar -->
-        <div class="menu-bar">
-            <button class="menu-item" data-page="home">File</button>
-            <button class="menu-item" data-page="about">Help</button>
-            <button class="menu-item" data-page="settings">Options</button>
-        </div>
+  <div class="content">
+    <section id="screen-home" class="screen">
+      <div class="drop" id="drop-zone" tabindex="0" role="button" aria-label="Open an image">
+        <span class="drop-art"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="20" height="18" fill="#fff" stroke="#111" stroke-width="2"/><path d="M5 20l6-7 4 4 3-3 3 4v3H5z" fill="#0f8a8a"/><circle cx="20" cy="19" r="6" fill="#bfe6ff" fill-opacity=".85" stroke="#111" stroke-width="2"/><path d="M24 23l5 5" stroke="#111" stroke-width="4"/></svg></span>
+        <h1>Drop a picture here</h1>
+        <p>or press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste it</p>
+        <span class="btn primary">Browse…</span>
+        <small>PNG · JPG · WEBP · up to 50 MB</small>
+      </div>
+      <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.webp" hidden>
+      <div class="cards">
+        <fieldset><legend>Origin record</legend>Looks for AI generation settings and camera details saved in the file.</fieldset>
+        <fieldset><legend>Content Credentials</legend>Checks the C2PA signature when the image has one.</fieldset>
+        <fieldset><legend>Stays on your PC</legend>The image goes only to the server on this computer.</fieldset>
+      </div>
+    </section>
 
-        <!-- Tab Bar -->
-        <div class="tab-bar">
-            <button class="tab-btn active" data-page="home">
-                <span class="tab-icon">📁</span>
-                <span class="tab-text">Home</span>
-            </button>
-            <button class="tab-btn" data-page="about">
-                <span class="tab-icon">ℹ️</span>
-                <span class="tab-text">About</span>
-            </button>
-            <button class="tab-btn" data-page="settings">
-                <span class="tab-icon">⚙️</span>
-                <span class="tab-text">Settings</span>
-            </button>
-        </div>
+    <section id="screen-working" class="screen" hidden>
+      <div class="working">
+        <img id="preview" alt="Selected image">
+        <p id="working-text">Inspecting…</p>
+        <div class="progress"><div></div></div>
+      </div>
+    </section>
 
-        <!-- Window Content -->
-        <div class="window-content">
+    <section id="screen-results" class="screen" hidden></section>
 
-            <!-- Home Screen -->
-            <section id="screen-home" class="screen active">
-                <div class="sunken-panel">
-                    <div class="upload-zone" id="drop-zone">
-                        <input type="file" id="file-input" class="hidden" accept=".jpg,.jpeg,.png,.webp">
-                        <div class="upload-icon">
-                            <svg viewBox="0 0 48 48" width="48" height="48">
-                                <rect x="4" y="12" width="40" height="28" rx="2" fill="#c0c0c0" stroke="#000" stroke-width="2"/>
-                                <rect x="8" y="16" width="32" height="20" fill="#fff" stroke="#808080" stroke-width="1"/>
-                                <path d="M16 28 L24 20 L32 28" stroke="#000080" stroke-width="2" fill="none"/>
-                                <line x1="24" y1="28" x2="24" y2="36" stroke="#000080" stroke-width="2"/>
-                            </svg>
-                        </div>
-                        <div class="upload-text">
-                            <p class="upload-title">Drop image here</p>
-                            <p class="upload-subtitle">or click to browse • Ctrl+V to paste</p>
-                        </div>
-                        <div class="upload-formats">
-                            <span class="format-badge">PNG</span>
-                            <span class="format-badge">JPG</span>
-                            <span class="format-badge">WEBP</span>
-                            <span class="format-badge">Max 50MB</span>
-                        </div>
-                    </div>
-                </div>
+    <section id="screen-about" class="screen" hidden>
+      <div class="paper">
+        <h2>How the verdict works</h2>
+        <p>No AI model guesses from the pixels. The verdict only uses what the file records about itself.</p>
+        <dl>
+          <dt class="ai_generated">AI-generated</dt><dd>The file holds generation settings, an AI tool name or an AI source tag.</dd>
+          <dt class="ai_edited">Edited with AI</dt><dd>The file declares that part of it was made with generative AI.</dd>
+          <dt class="camera">Likely a camera photo</dt><dd>Camera make, model and exposure data are present. These can be faked.</dd>
+          <dt class="inconclusive">Inconclusive</dt><dd>No reliable clue. Normal for screenshots and social media downloads.</dd>
+        </dl>
+        <p>Version 0.2.0 · MIT License</p>
+      </div>
+    </section>
 
-                <div class="info-grid">
-                    <div class="info-card">
-                        <div class="info-card-title">📊 Metadata Deep-Dive</div>
-                        <p class="info-card-text">Extract EXIF, XMP, and camera information to reveal the technical history of an image.</p>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-card-title">🛡️ Provenance Verification</div>
-                        <p class="info-card-text">Verify C2PA Content Credentials and check for signed metadata and editing history.</p>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-card-title">🔬 Digital Forensics</div>
-                        <p class="info-card-text">Analyze compression, aspect ratios, and statistical anomalies for signs of manipulation.</p>
-                    </div>
-                </div>
-            </section>
+    <section id="screen-settings" class="screen" hidden>
+      <div class="paper">
+        <h2>Settings</h2>
+        <label>Colour scheme
+          <select id="set-theme" class="field"><option value="teal">Classic Teal</option><option value="night">Night</option><option value="plum">Plum</option></select>
+        </label>
+        <label>PDF report
+          <select id="set-pdf" class="field"><option value="full">Full report</option><option value="summary">Summary only</option></select>
+        </label>
+      </div>
+    </section>
+  </div>
 
-            <!-- Analysis Screen (Hidden) -->
-            <section id="screen-analysis" class="screen hidden">
-                <div class="analysis-layout">
-                    <div class="sunken-panel preview-panel">
-                        <img id="analysis-preview" src="" alt="Preview">
-                    </div>
-                    <div class="analysis-panel">
-                        <div class="panel-header">Diagnostic Progress</div>
-                        <div class="progress-container">
-                            <div class="progress-bar-segmented" id="progress-bar">
-                                <div class="progress-segment"></div>
-                                <div class="progress-segment"></div>
-                                <div class="progress-segment"></div>
-                                <div class="progress-segment"></div>
-                                <div class="progress-segment"></div>
-                                <div class="progress-segment"></div>
-                                <div class="progress-segment"></div>
-                                <div class="progress-segment"></div>
-                                <div class="progress-segment"></div>
-                                <div class="progress-segment"></div>
-                            </div>
-                            <div class="progress-label" id="progress-label">Initializing...</div>
-                        </div>
-                        <div class="steps-container">
-                            <div class="step-row" data-step="metadata">
-                                <span class="step-text">Extracting Metadata</span>
-                                <span class="step-status pending">●</span>
-                            </div>
-                            <div class="step-row" data-step="forensics">
-                                <span class="step-text">Running Forensic Checks</span>
-                                <span class="step-status pending">●</span>
-                            </div>
-                            <div class="step-row" data-step="provenance">
-                                <span class="step-text">Verifying Provenance</span>
-                                <span class="step-status pending">●</span>
-                            </div>
-                            <div class="step-row" data-step="ml">
-                                <span class="step-text">AI Detection (Optional)</span>
-                                <span class="step-status pending">●</span>
-                            </div>
-                        </div>
-                        <div id="overall-summary" class="hidden summary-box">
-                            <div class="summary-title">✅ Analysis Complete</div>
-                            <p id="summary-text" class="summary-text"></p>
-                            <button id="btn-view-results" class="beveled-btn primary full-width">View Detailed Report</button>
-                        </div>
-                    </div>
-                </div>
-                <button id="btn-back-home" class="beveled-btn back-btn">← Back to Home</button>
-            </section>
+  <footer class="status"><span id="status">Ready</span><span>Local only</span></footer>
+</main>
 
-            <!-- Results Screen (Hidden) -->
-            <section id="screen-results" class="screen hidden">
-                <!-- Results dashboard will be dynamically populated -->
-            </section>
+<div class="window dialog" id="dialog" role="alertdialog" aria-modal="true" hidden>
+  <header class="title-bar"><span class="title-text">WhoMadeThisPic</span></header>
+  <p id="dialog-text"></p>
+  <button class="btn primary" id="dialog-ok">OK</button>
+</div>
 
-            <!-- About Screen (Hidden) -->
-            <section id="screen-about" class="screen hidden">
-                <div class="about-dialog">
-                    <div class="about-header">
-                        <svg class="about-icon" viewBox="0 0 32 32" width="32" height="32">
-                            <rect x="2" y="2" width="28" height="28" fill="#c0c0c0" stroke="#000" stroke-width="2"/>
-                            <rect x="6" y="6" width="20" height="20" fill="#fff" stroke="#808080" stroke-width="1"/>
-                            <circle cx="16" cy="16" r="6" fill="none" stroke="#000080" stroke-width="2"/>
-                            <line x1="20.5" y1="20.5" x2="26" y2="26" stroke="#000080" stroke-width="2"/>
-                        </svg>
-                        <h2 class="about-title">About whomadethispic.exe</h2>
-                    </div>
-                    <div class="about-body">
-                        <p class="about-text">
-                            <strong>WhoMadeThisPic</strong> is a privacy-first, local image forensics utility.
-                            Your images never leave your device. No cloud APIs, no uploads, no telemetry.
-                        </p>
-                        <div class="about-section">
-                            <h3 class="about-section-title">How it works:</h3>
-                            <ul class="about-list">
-                                <li><strong>AI Probability:</strong> Combines forensic signals (metadata, compression, dimensions) into a percentage estimate.</li>
-                                <li><strong>Metadata Check:</strong> Extracts EXIF, XMP, camera info, and timestamps. Missing metadata is NOT evidence of AI.</li>
-                                <li><strong>Forensic Signals:</strong> Analyzes JPEG quantization, dimension consistency, and aspect ratios.</li>
-                                <li><strong>Provenance:</strong> Verifies C2PA Content Credentials if present.</li>
-                            </ul>
-                        </div>
-                        <div class="about-section">
-                            <h3 class="about-section-title">Verdict Badges:</h3>
-                            <div class="badge-row">
-                                <span class="verdict-badge low">LOW</span>
-                                <span class="verdict-badge medium">MEDIUM</span>
-                                <span class="verdict-badge high">HIGH</span>
-                            </div>
-                            <p class="about-text small">Green = likely authentic • Amber = uncertain • Red = high AI likelihood</p>
-                        </div>
-                        <div class="about-footer">
-                            <p class="about-version">Version 0.1.0 • MIT License</p>
-                            <button class="beveled-btn primary" onclick="showScreen('home')">OK</button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Settings Screen (Hidden) -->
-            <section id="screen-settings" class="screen hidden">
-                <div class="settings-dialog">
-                    <div class="settings-header">
-                        <h2 class="settings-title">⚙️ Preferences</h2>
-                    </div>
-                    <div class="settings-body">
-                        <div class="setting-row">
-                            <label class="setting-label">Detailed Technical Telemetry</label>
-                            <div class="toggle-switch">
-                                <input type="checkbox" id="toggle-telemetry" class="toggle-input">
-                                <label for="toggle-telemetry" class="toggle-label"></label>
-                            </div>
-                        </div>
-                        <div class="setting-row">
-                            <label class="setting-label">Default PDF Export</label>
-                            <select id="pdf-export-option" class="beveled-select">
-                                <option value="summary">Summary Only</option>
-                                <option value="full">Full Report</option>
-                            </select>
-                        </div>
-                        <div class="setting-row">
-                            <label class="setting-label">Backend URL</label>
-                            <input type="text" id="backend-url" class="beveled-input" value="http://127.0.0.1:8000" readonly>
-                        </div>
-                        <div class="settings-footer">
-                            <button class="beveled-btn" onclick="showScreen('home')">Cancel</button>
-                            <button class="beveled-btn primary" onclick="saveSettings()">Apply</button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </div>
-
-        <!-- Status Bar -->
-        <div class="status-bar">
-            <div class="status-bar-left">
-                <span class="status-item">Ready</span>
-            </div>
-            <div class="status-bar-right">
-                <span class="status-item" id="clock">--:--:--</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Taskbar -->
-    <div class="taskbar">
-        <button class="start-btn">
-            <span class="start-icon">🪟</span>
-            <span class="start-text">Start</span>
-        </button>
-        <div class="taskbar-items">
-            <div class="taskbar-item active">whomadethispic.exe</div>
-        </div>
-        <div class="taskbar-tray">
-            <span class="tray-icon">🔊</span>
-            <span class="tray-icon">🔋</span>
-            <span class="tray-clock" id="tray-clock">--:--</span>
-        </div>
-    </div>
-
-    <script src="scripts/main.js"></script>
+<div class="start-menu" id="start-menu" hidden>
+  <button data-action="open">Open image…</button>
+  <button data-page="settings">Settings</button>
+  <button data-page="about">Read Me</button>
+</div>
+<footer class="taskbar">
+  <button class="btn start" id="btn-start"><i></i>Start</button>
+  <button class="btn task pressed" id="btn-task"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="20" height="18" fill="#fff" stroke="#111" stroke-width="2"/><path d="M5 20l6-7 4 4 3-3 3 4v3H5z" fill="#0f8a8a"/><circle cx="20" cy="19" r="6" fill="#bfe6ff" fill-opacity=".85" stroke="#111" stroke-width="2"/><path d="M24 23l5 5" stroke="#111" stroke-width="4"/></svg>WhoMadeThisPic</button>
+  <span class="tray" id="clock"></span>
+</footer>
+<script src="scripts/main.js"></script>
 </body>
 </html>

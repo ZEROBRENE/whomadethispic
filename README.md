@@ -27,21 +27,25 @@ WhoMadeThisPic helps you investigate whether an image might have been AI-generat
 
 ## Features
 
-### Implemented
+- **Modern Windows 95 interface**: desktop, Start menu, taskbar and three colour schemes
+- **Evidence-based verdict**: AI-generated, Edited with AI, Likely a camera photo, or Inconclusive
+- **Metadata**: EXIF, XMP, camera details, timestamps, software tags
+- **Content Credentials (C2PA)**: reads and validates the signature when present
+- **PDF report**: full or summary, generated locally with fpdf2
+- Drag and drop, file browser or Ctrl+V
 
-| Feature | Description |
-|---------|-------------|
-| **Image Upload** | Drag-and-drop or file browser; PNG, JPG, JPEG, WEBP |
-| **Metadata Investigation** | EXIF, XMP, camera info, timestamps, software signatures |
-| **C2PA Verification** | Content Credentials inspection via c2pa-python |
-| **Image Forensics** | Compression analysis, dimension validation, consistency checks |
-| **Optional ML Detection** | Clean extension point for optional CPU-compatible models |
-| **Final Report** | Structured analysis with evidence summary and limitations |
+## How the verdict works
 
-### Planned (not yet implemented)
+No trained model is bundled, so the app does not guess from pixels and shows no percentage.
 
-- PDF report export
-- ML model integration (optional, CPU-only)
+| Verdict | Based on |
+|---------|----------|
+| AI-generated | Stable Diffusion, ComfyUI or InvokeAI settings, an AI creator tool name, or the IPTC `trainedAlgorithmicMedia` tag |
+| Edited with AI | The IPTC `compositeWithTrainedAlgorithmicMedia` tag |
+| Likely a camera photo | Camera make, model and exposure data |
+| Inconclusive | None of the above |
+
+**Limits:** metadata can be removed or faked. Most images saved from social media or screenshots will be Inconclusive, including AI ones.
 
 ---
 
@@ -52,7 +56,8 @@ WhoMadeThisPic helps you investigate whether an image might have been AI-generat
 | Backend | Python 3.13, FastAPI |
 | Metadata | Pillow (EXIF/XMP extraction) |
 | C2PA | c2pa-python |
-| Forensics | Pillow-based statistical checks |
+| Forensics | Pillow-based file checks |
+| PDF | fpdf2 |
 | Frontend | Vanilla HTML5 / CSS3 / JavaScript |
 | Testing | pytest |
 | CI | GitHub Actions |
@@ -91,16 +96,18 @@ WhoMadeThisPic helps you investigate whether an image might have been AI-generat
    python -m uvicorn main:app --host 127.0.0.1 --port 8000
    ```
 
-5. **Open the app**: Open `frontend/index.html` in your browser. The frontend talks to `http://127.0.0.1:8000`.
+5. **Open the app**: `launch.bat` opens http://127.0.0.1:8000/app/ for you.
+
+If you launch manually, run `python -m uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000` from the project folder, then open that address.
 
 ---
 
 ## How to Use
 
-1. **Drag and drop** an image (PNG, JPG, JPEG, WEBP) onto the upload zone, or click to browse.
-2. **Wait for analysis** — the app runs metadata extraction, forensic checks, C2PA verification, and optional ML detection.
-3. **Review results** — view evidence summary, metadata findings, provenance status, and forensic indicators.
-4. **Export** — save the JSON report for your records.
+1. Drop, browse for or paste a PNG, JPG or WEBP image (up to 50 MB).
+2. Read the verdict and its reasons.
+3. Check the Signals, Metadata and Credentials tabs.
+4. Click **Save PDF report**. It goes to your Downloads folder.
 
 ---
 
@@ -128,19 +135,6 @@ Valid credentials establish information about a signed provenance record — the
 
 ---
 
-## AI Detection — Important Limitations
-
-WhoMadeThisPic does **not** claim to conclusively identify AI-generated images.
-
-- Metadata absence is **not** evidence of AI generation.
-- Statistical anomalies are **not** definitive proof.
-- No trained ML model is bundled by default.
-- Optional ML models must be installed manually and are clearly labeled.
-
-Do not treat any finding as proof that an image is AI-generated. The tool communicates evidence, not certainty.
-
----
-
 ## Hardware Requirements
 
 | Component | Minimum |
@@ -164,12 +158,13 @@ whomadethispic/
 │   ├── ml/            # Optional ML detector
 │   ├── provenance/    # C2PA verification
 │   ├── main.py        # Application entry point
+│   ├── verdict.py     # Evidence-based verdict
+│   ├── report.py      # PDF report
 │   └── tests/         # Pytest suite
 ├── frontend/          # HTML/CSS/JS frontend
 │   ├── index.html
 │   ├── styles/main.css
 │   └── scripts/main.js
-├── docs/              # Documentation
 ├── .github/workflows/ # CI/CD
 ├── .gitignore
 ├── LICENSE
@@ -189,14 +184,13 @@ cd backend
 python -m pytest tests/ -v
 ```
 
-16 tests covering metadata, forensics, C2PA, ML detector, and API integration.
+21 tests covering metadata, forensics, C2PA, verdicts, PDF export and the API.
 
 ---
 
 ## Known Limitations
 
-- **No bundled ML model**: AI detection requires manual installation of a compatible model.
-- **No PDF export**: JSON export only (planned).
+- **No pixel-based AI detection**: an image with no origin record stays Inconclusive.
 - **Single-image processing**: Batch analysis not yet supported.
 - **Windows-focused**: Tested on Windows 10.
 
