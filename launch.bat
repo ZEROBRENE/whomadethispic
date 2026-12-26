@@ -1,7 +1,6 @@
 @echo off
 REM WhoMadeThisPic - One-click launcher
 REM Activates venv, installs deps, starts server, opens browser
-REM Closes server on exit
 
 :START
 SETLOCAL
@@ -26,7 +25,7 @@ IF ERRORLEVEL 1 (
     exit /b 1
 )
 
-REM Install/update requirements (NO --quiet so you can see what's happening)
+REM Install/update requirements
 echo Installing/updating dependencies...
 pip install -r requirements.txt
 IF ERRORLEVEL 1 (
@@ -34,35 +33,27 @@ IF ERRORLEVEL 1 (
     pause
 )
 
-REM Ensure backend is current directory
+REM Ensure project root is current directory
 CD /D %~dp0
 
 REM Start FastAPI server in background
 echo Starting FastAPI server...
-python -m uvicorn main:app --host 127.0.0.1 --port 8000 --log-level warning >nul 2>&1 &
-
-REM Get the PID of the background server
-SET "SERVER_PID=%%"
-timeout /t 1 >nul
-Set /a SERVER_PID+=0
+start /B python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --log-level warning
 
 REM Wait a moment for server to start
 timeout /t 3 /nobreak >nul
 
-REM Open browser to frontend
+REM Open browser to frontend (file:/// protocol so it works instantly without static file mounting)
 echo Opening frontend in browser...
-start "" http://127.0.0.1:8000/frontend/index.html
+start "" "frontend\index.html"
 
 echo.
-echo WhoMadeThisPic is running at http://127.0.0.1:8000
+echo WhoMadeThisPic backend is running at http://127.0.0.1:8000
+echo Frontend opened locally from frontend\index.html
 echo.
 
 :WAIT
-echo.
- press any key to stop the server and exit...
-timeout /t 5 /nobreak >nul
-GOTO WAIT
+echo Press any key to close this window...
+pause >nul
 
-REM Stop server if running (unreachable in practice, but good cleanup)
-echo Server stopped.
 ENDLOCAL
