@@ -4,7 +4,6 @@
 
 Privacy-first image forensics and AI-generated image investigation tool. Designed for low-spec hardware (Intel Core i3-4005U, 4GB RAM, no GPU).
 
-![WhoMadeThisPic](docs/screenshot.png)
 
 ---
 
