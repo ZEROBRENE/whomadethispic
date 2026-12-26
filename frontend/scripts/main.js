@@ -174,9 +174,6 @@
         $('btn-task').classList.toggle('pressed', !win.hidden);
     };
     $('btn-task').onclick = toggleWindow;
-    $('btn-min').onclick = toggleWindow;
-    $('btn-close').onclick = () => { show('home'); $('status').textContent = 'Ready'; toggleWindow(); };
-    $('btn-max').onclick = () => $('app-window').classList.toggle('max');
     $('title-bar').ondblclick = () => $('app-window').classList.toggle('max');
     $('dialog-ok').onclick = () => { $('dialog').hidden = true; };
 
