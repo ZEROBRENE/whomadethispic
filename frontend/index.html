@@ -3,140 +3,263 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WhoMadeThisPic | Image Forensics, Locally.</title>
+    <title>whomadethispic.exe</title>
     <link rel="stylesheet" href="styles/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
-<body class="bg-obsidian text-neutral-100 font-sans min-h-screen">
-    <header class="border-b border-white/10 py-6 px-8 flex justify-between items-center">
-        <div class="flex items-center space-x-3">
-            <div class="w-8 h-8 bg-violet-600 rounded-sm flex items-center justify-center">
-                <span class="text-white font-bold text-lg">W</span>
+<body class="desktop">
+    <!-- Desktop Wallpaper -->
+    <div class="desktop-wallpaper"></div>
+
+    <!-- Main Application Window -->
+    <div class="app-window">
+        <!-- Title Bar -->
+        <div class="title-bar">
+            <div class="title-bar-left">
+                <svg class="app-icon" viewBox="0 0 16 16" width="16" height="16">
+                    <rect x="1" y="1" width="14" height="14" fill="#c0c0c0" stroke="#000" stroke-width="1"/>
+                    <rect x="3" y="3" width="10" height="10" fill="#fff" stroke="#808080" stroke-width="1"/>
+                    <circle cx="8" cy="8" r="3" fill="none" stroke="#000080" stroke-width="1.5"/>
+                    <line x1="10.5" y1="10.5" x2="13" y2="13" stroke="#000080" stroke-width="1.5"/>
+                </svg>
+                <span class="title-bar-text">whomadethispic.exe</span>
             </div>
-            <h1 class="text-xl font-medium tracking-tight">WhoMadeThisPic</h1>
-        </div>
-        <nav class="flex space-x-6 text-sm text-neutral-400">
-            <a href="#" class="hover:text-white transition-colors" data-page="home">Home</a>
-            <a href="#" class="hover:text-white transition-colors" data-page="settings">Settings</a>
-            <a href="#" class="hover:text-white transition-colors" data-page="about">About</a>
-        </nav>
-    </header>
-
-    <main id="app-content" class="max-w-6xl mx-auto py-12 px-8">
-        <!-- Home / Upload Screen -->
-        <section id="screen-home" class="space-y-12">
-            <div class="text-center space-y-4 max-w-2xl mx-auto">
-                <h2 class="text-4xl font-semibold text-white">Investigate Image Origins</h2>
-                <p class="text-neutral-400 text-lg leading-relaxed">
-                    Privacy-first, local image forensics. Analyze metadata, verify provenance, and detect manipulation without your data ever leaving your computer.
-                </p>
-            </div>
-
-            <div id="drop-zone" class="border-2 border-dashed border-white/10 bg-white/5 hover:bg-white/10 hover:border-violet-500/50 rounded-lg p-16 transition-all cursor-pointer group text-center space-y-6">
-                <input type="file" id="file-input" class="hidden" accept=".jpg,.jpeg,.png,.webp">
-                <div class="w-16 h-16 bg-white/5 group-hover:bg-violet-600/20 rounded-full flex items-center justify-center mx-auto transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-400 group-hover:text-violet-400"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                </div>
-                <div class="space-y-2">
-                    <p class="text-xl font-medium">Drag and drop an image here</p>
-                    <p class="text-neutral-500">or click to browse from your computer</p>
-                </div>
-                <div class="flex justify-center space-x-4 text-xs text-neutral-500 pt-4">
-                    <span>PNG</span>
-                    <span>JPG / JPEG</span>
-                    <span>WEBP</span>
-                    <span class="text-neutral-600">•</span>
-                    <span>Max 50MB</span>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8">
-                <div class="p-6 bg-white/5 rounded-lg border border-white/5 space-y-3">
-                    <h3 class="text-violet-400 font-medium">Metadata Deep-Dive</h3>
-                    <p class="text-sm text-neutral-400 leading-relaxed">Extract EXIF, XMP, and camera information to reveal the technical history of an image.</p>
-                </div>
-                <div class="p-6 bg-white/5 rounded-lg border border-white/5 space-y-3">
-                    <h3 class="text-violet-400 font-medium">Provenance Verification</h3>
-                    <p class="text-sm text-neutral-400 leading-relaxed">Verify C2PA Content Credentials and check for signed metadata and editing history.</p>
-                </div>
-                <div class="p-6 bg-white/5 rounded-lg border border-white/5 space-y-3">
-                    <h3 class="text-violet-400 font-medium">Digital Forensics</h3>
-                    <p class="text-sm text-neutral-400 leading-relaxed">Analyze compression, aspect ratios, and statistical anomalies for signs of manipulation.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Analysis Screen (Hidden) -->
-        <section id="screen-analysis" class="hidden space-y-8">
-            <div class="flex items-center space-x-4 mb-8">
-                <button id="btn-back-home" class="p-2 hover:bg-white/10 rounded-full transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-400"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                </button>
-                <h2 class="text-2xl font-medium">Analyzing Image...</h2>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                <!-- Preview -->
-                <div class="bg-black/40 rounded-lg overflow-hidden flex items-center justify-center min-h-[400px] border border-white/5">
-                    <img id="analysis-preview" class="max-w-full max-h-[600px] object-contain" src="" alt="Preview">
-                </div>
-
-                <!-- Progress / Results -->
-                <div class="space-y-6">
-                    <div id="analysis-steps" class="space-y-4">
-                        <div class="flex items-center justify-between p-4 bg-white/5 rounded border border-white/5" data-step="metadata">
-                            <span class="text-neutral-300">Extracting Metadata</span>
-                            <div class="status-indicator"></div>
-                        </div>
-                        <div class="flex items-center justify-between p-4 bg-white/5 rounded border border-white/5" data-step="forensics">
-                            <span class="text-neutral-300">Running Forensic Checks</span>
-                            <div class="status-indicator"></div>
-                        </div>
-                        <div class="flex items-center justify-between p-4 bg-white/5 rounded border border-white/5" data-step="provenance">
-                            <span class="text-neutral-300">Verifying Provenance</span>
-                            <div class="status-indicator"></div>
-                        </div>
-                        <div class="flex items-center justify-between p-4 bg-white/5 rounded border border-white/5" data-step="ml">
-                            <span class="text-neutral-300">AI Detection (Optional)</span>
-                            <div class="status-indicator"></div>
-                        </div>
-                    </div>
-
-                    <div id="overall-summary" class="hidden p-6 bg-violet-600/10 rounded-lg border border-violet-500/20 space-y-3">
-                        <h3 class="text-lg font-medium text-violet-400">Analysis Complete</h3>
-                        <p id="summary-text" class="text-sm text-neutral-300"></p>
-                        <button id="btn-view-results" class="mt-4 px-6 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium rounded transition-colors w-full">View Detailed Report</button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Results Screen (Hidden) -->
-        <section id="screen-results" class="hidden space-y-12">
-            <!-- Results dashboard will be dynamically populated -->
-        </section>
-    </main>
-
-    <footer class="border-t border-white/10 py-12 px-8 mt-24">
-        <div class="max-w-6xl mx-auto flex flex-col md:row justify-between items-center space-y-6 md:space-y-0">
-            <div class="text-sm text-neutral-500">
-                &copy; 2026 WhoMadeThisPic. Privacy-first by design.
-            </div>
-            <div class="flex space-x-8 text-xs text-neutral-500 uppercase tracking-widest font-medium">
-                <span class="flex items-center">
-                    <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                    Local Processing
-                </span>
-                <span class="flex items-center">
-                    <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                    No Cloud API
-                </span>
-                <span class="flex items-center">
-                    <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                    Zero Telemetry
-                </span>
+            <div class="title-bar-buttons">
+                <button class="title-btn minimize" aria-label="Minimize">_</button>
+                <button class="title-btn maximize" aria-label="Maximize">□</button>
+                <button class="title-btn close" aria-label="Close">✕</button>
             </div>
         </div>
-    </footer>
+
+        <!-- Menu Bar -->
+        <div class="menu-bar">
+            <button class="menu-item" data-page="home">File</button>
+            <button class="menu-item" data-page="about">Help</button>
+            <button class="menu-item" data-page="settings">Options</button>
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar">
+            <button class="tab-btn active" data-page="home">
+                <span class="tab-icon">📁</span>
+                <span class="tab-text">Home</span>
+            </button>
+            <button class="tab-btn" data-page="about">
+                <span class="tab-icon">ℹ️</span>
+                <span class="tab-text">About</span>
+            </button>
+            <button class="tab-btn" data-page="settings">
+                <span class="tab-icon">⚙️</span>
+                <span class="tab-text">Settings</span>
+            </button>
+        </div>
+
+        <!-- Window Content -->
+        <div class="window-content">
+
+            <!-- Home Screen -->
+            <section id="screen-home" class="screen active">
+                <div class="sunken-panel">
+                    <div class="upload-zone" id="drop-zone">
+                        <input type="file" id="file-input" class="hidden" accept=".jpg,.jpeg,.png,.webp">
+                        <div class="upload-icon">
+                            <svg viewBox="0 0 48 48" width="48" height="48">
+                                <rect x="4" y="12" width="40" height="28" rx="2" fill="#c0c0c0" stroke="#000" stroke-width="2"/>
+                                <rect x="8" y="16" width="32" height="20" fill="#fff" stroke="#808080" stroke-width="1"/>
+                                <path d="M16 28 L24 20 L32 28" stroke="#000080" stroke-width="2" fill="none"/>
+                                <line x1="24" y1="28" x2="24" y2="36" stroke="#000080" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <div class="upload-text">
+                            <p class="upload-title">Drop image here</p>
+                            <p class="upload-subtitle">or click to browse • Ctrl+V to paste</p>
+                        </div>
+                        <div class="upload-formats">
+                            <span class="format-badge">PNG</span>
+                            <span class="format-badge">JPG</span>
+                            <span class="format-badge">WEBP</span>
+                            <span class="format-badge">Max 50MB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-card-title">📊 Metadata Deep-Dive</div>
+                        <p class="info-card-text">Extract EXIF, XMP, and camera information to reveal the technical history of an image.</p>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-title">🛡️ Provenance Verification</div>
+                        <p class="info-card-text">Verify C2PA Content Credentials and check for signed metadata and editing history.</p>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-title">🔬 Digital Forensics</div>
+                        <p class="info-card-text">Analyze compression, aspect ratios, and statistical anomalies for signs of manipulation.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analysis Screen (Hidden) -->
+            <section id="screen-analysis" class="screen hidden">
+                <div class="analysis-layout">
+                    <div class="sunken-panel preview-panel">
+                        <img id="analysis-preview" src="" alt="Preview">
+                    </div>
+                    <div class="analysis-panel">
+                        <div class="panel-header">Diagnostic Progress</div>
+                        <div class="progress-container">
+                            <div class="progress-bar-segmented" id="progress-bar">
+                                <div class="progress-segment"></div>
+                                <div class="progress-segment"></div>
+                                <div class="progress-segment"></div>
+                                <div class="progress-segment"></div>
+                                <div class="progress-segment"></div>
+                                <div class="progress-segment"></div>
+                                <div class="progress-segment"></div>
+                                <div class="progress-segment"></div>
+                                <div class="progress-segment"></div>
+                                <div class="progress-segment"></div>
+                            </div>
+                            <div class="progress-label" id="progress-label">Initializing...</div>
+                        </div>
+                        <div class="steps-container">
+                            <div class="step-row" data-step="metadata">
+                                <span class="step-text">Extracting Metadata</span>
+                                <span class="step-status pending">●</span>
+                            </div>
+                            <div class="step-row" data-step="forensics">
+                                <span class="step-text">Running Forensic Checks</span>
+                                <span class="step-status pending">●</span>
+                            </div>
+                            <div class="step-row" data-step="provenance">
+                                <span class="step-text">Verifying Provenance</span>
+                                <span class="step-status pending">●</span>
+                            </div>
+                            <div class="step-row" data-step="ml">
+                                <span class="step-text">AI Detection (Optional)</span>
+                                <span class="step-status pending">●</span>
+                            </div>
+                        </div>
+                        <div id="overall-summary" class="hidden summary-box">
+                            <div class="summary-title">✅ Analysis Complete</div>
+                            <p id="summary-text" class="summary-text"></p>
+                            <button id="btn-view-results" class="beveled-btn primary full-width">View Detailed Report</button>
+                        </div>
+                    </div>
+                </div>
+                <button id="btn-back-home" class="beveled-btn back-btn">← Back to Home</button>
+            </section>
+
+            <!-- Results Screen (Hidden) -->
+            <section id="screen-results" class="screen hidden">
+                <!-- Results dashboard will be dynamically populated -->
+            </section>
+
+            <!-- About Screen (Hidden) -->
+            <section id="screen-about" class="screen hidden">
+                <div class="about-dialog">
+                    <div class="about-header">
+                        <svg class="about-icon" viewBox="0 0 32 32" width="32" height="32">
+                            <rect x="2" y="2" width="28" height="28" fill="#c0c0c0" stroke="#000" stroke-width="2"/>
+                            <rect x="6" y="6" width="20" height="20" fill="#fff" stroke="#808080" stroke-width="1"/>
+                            <circle cx="16" cy="16" r="6" fill="none" stroke="#000080" stroke-width="2"/>
+                            <line x1="20.5" y1="20.5" x2="26" y2="26" stroke="#000080" stroke-width="2"/>
+                        </svg>
+                        <h2 class="about-title">About whomadethispic.exe</h2>
+                    </div>
+                    <div class="about-body">
+                        <p class="about-text">
+                            <strong>WhoMadeThisPic</strong> is a privacy-first, local image forensics utility.
+                            Your images never leave your device. No cloud APIs, no uploads, no telemetry.
+                        </p>
+                        <div class="about-section">
+                            <h3 class="about-section-title">How it works:</h3>
+                            <ul class="about-list">
+                                <li><strong>AI Probability:</strong> Combines forensic signals (metadata, compression, dimensions) into a percentage estimate.</li>
+                                <li><strong>Metadata Check:</strong> Extracts EXIF, XMP, camera info, and timestamps. Missing metadata is NOT evidence of AI.</li>
+                                <li><strong>Forensic Signals:</strong> Analyzes JPEG quantization, dimension consistency, and aspect ratios.</li>
+                                <li><strong>Provenance:</strong> Verifies C2PA Content Credentials if present.</li>
+                            </ul>
+                        </div>
+                        <div class="about-section">
+                            <h3 class="about-section-title">Verdict Badges:</h3>
+                            <div class="badge-row">
+                                <span class="verdict-badge low">LOW</span>
+                                <span class="verdict-badge medium">MEDIUM</span>
+                                <span class="verdict-badge high">HIGH</span>
+                            </div>
+                            <p class="about-text small">Green = likely authentic • Amber = uncertain • Red = high AI likelihood</p>
+                        </div>
+                        <div class="about-footer">
+                            <p class="about-version">Version 0.1.0 • MIT License</p>
+                            <button class="beveled-btn primary" onclick="showScreen('home')">OK</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Screen (Hidden) -->
+            <section id="screen-settings" class="screen hidden">
+                <div class="settings-dialog">
+                    <div class="settings-header">
+                        <h2 class="settings-title">⚙️ Preferences</h2>
+                    </div>
+                    <div class="settings-body">
+                        <div class="setting-row">
+                            <label class="setting-label">Detailed Technical Telemetry</label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="toggle-telemetry" class="toggle-input">
+                                <label for="toggle-telemetry" class="toggle-label"></label>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Default PDF Export</label>
+                            <select id="pdf-export-option" class="beveled-select">
+                                <option value="summary">Summary Only</option>
+                                <option value="full">Full Report</option>
+                            </select>
+                        </div>
+                        <div class="setting-row">
+                            <label class="setting-label">Backend URL</label>
+                            <input type="text" id="backend-url" class="beveled-input" value="http://127.0.0.1:8000" readonly>
+                        </div>
+                        <div class="settings-footer">
+                            <button class="beveled-btn" onclick="showScreen('home')">Cancel</button>
+                            <button class="beveled-btn primary" onclick="saveSettings()">Apply</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-bar-left">
+                <span class="status-item">Ready</span>
+            </div>
+            <div class="status-bar-right">
+                <span class="status-item" id="clock">--:--:--</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Taskbar -->
+    <div class="taskbar">
+        <button class="start-btn">
+            <span class="start-icon">🪟</span>
+            <span class="start-text">Start</span>
+        </button>
+        <div class="taskbar-items">
+            <div class="taskbar-item active">whomadethispic.exe</div>
+        </div>
+        <div class="taskbar-tray">
+            <span class="tray-icon">🔊</span>
+            <span class="tray-icon">🔋</span>
+            <span class="tray-clock" id="tray-clock">--:--</span>
+        </div>
+    </div>
 
     <script src="scripts/main.js"></script>
 </body>

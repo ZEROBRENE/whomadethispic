@@ -6,3 +6,4 @@ python-multipart
 c2pa-python
 pytest
 httpx
+fpdf2
